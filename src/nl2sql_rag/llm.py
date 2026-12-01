@@ -7,6 +7,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
+from . import __version__
 from .config import Settings
 
 
@@ -113,7 +114,7 @@ class GroqClient:
                 "temperature": 0.0,
                 "max_completion_tokens": 4096,
             },
-            {"Authorization": f"Bearer {self.api_key}"},
+            {"Authorization": f"Bearer {self.api_key}", "User-Agent": f"nl2sql-rag/{__version__}"},
             self.timeout,
             "Groq",
         )

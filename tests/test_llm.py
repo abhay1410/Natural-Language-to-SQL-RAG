@@ -36,6 +36,7 @@ class ProviderTests(unittest.TestCase):
         request = open_url.call_args.args[0]
         self.assertEqual(request.full_url, "https://api.groq.com/openai/v1/chat/completions")
         self.assertEqual(request.get_header("Authorization"), "Bearer test-key")
+        self.assertTrue(request.get_header("User-agent").startswith("nl2sql-rag/"))
         payload = json.loads(request.data)
         self.assertEqual(payload["model"], "test-model")
         self.assertIn("SELECT two", payload["messages"][1]["content"])
