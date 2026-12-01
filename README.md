@@ -2,6 +2,8 @@
 
 A local-first Retrieval-Augmented Generation pipeline that turns natural language questions into SQLite queries. Ollama runs the model locally by default. A hosted demo can opt into Groq for SQL generation while running schema retrieval and SQLite queries on the application server.
 
+[Open the Streamlit demo](https://abhay1410-nl-to-sql.streamlit.app/)
+
 ## Features
 
 - SQLite schema introspection with columns, keys, and local sample-row context
