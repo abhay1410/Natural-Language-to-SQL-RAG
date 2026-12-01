@@ -13,3 +13,4 @@ data/*.json
 data/chroma/
 
 .env
+.streamlit/secrets.toml

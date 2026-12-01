@@ -51,6 +51,8 @@ class HashEmbeddingModel(EmbeddingModel):
 
 
 def load_embedding_model(model_name: str) -> EmbeddingModel:
+    if model_name.lower() == "hash":
+        return HashEmbeddingModel()
     try:
         return SentenceTransformerEmbeddingModel(model_name)
     except Exception:

@@ -1,30 +1,16 @@
 from __future__ import annotations
 
 import argparse
+import sqlite3
 import sys
 from pathlib import Path
 
 from .config import Settings
 from .database import execute_select
-from .embeddings import load_embedding_model
-from .llm import OllamaClient
-from .rag import NL2SQLRag
+from .llm import ProviderError
+from .rag import QueryFailedError, build_rag
 from .sample_data import create_sample_database
 from .schema import build_schema_chunks
-from .vector_store import load_vector_store
-
-
-def build_rag(settings: Settings) -> NL2SQLRag:
-    embedding_model = load_embedding_model(settings.embedding_model)
-    vector_store = load_vector_store(settings.vector_backend, settings.vector_index_path)
-    llm_client = OllamaClient(settings.ollama_base_url, settings.ollama_model)
-    return NL2SQLRag(
-        db_path=settings.db_path,
-        embedding_model=embedding_model,
-        vector_store=vector_store,
-        llm_client=llm_client,
-        allow_llm_fallback=settings.allow_llm_fallback,
-    )
 
 
 def print_table(columns: list[str], rows: list[dict[str, object]]) -> None:
@@ -91,13 +77,21 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "sql":
-        columns, rows = execute_select(settings.db_path, args.query, limit=args.limit)
+        try:
+            columns, rows = execute_select(settings.db_path, args.query, limit=args.limit)
+        except (ValueError, sqlite3.Error) as exc:
+            print(f"Query failed: {exc}", file=sys.stderr)
+            return 1
         print_table(columns, rows)
         return 0
 
     if args.command == "ask":
-        rag = build_rag(settings)
-        result = rag.ask(args.question, top_k=args.top_k or settings.top_k, row_limit=args.limit)
+        try:
+            rag = build_rag(settings)
+            result = rag.ask(args.question, top_k=args.top_k or settings.top_k, row_limit=args.limit)
+        except (ProviderError, QueryFailedError, ValueError, sqlite3.Error) as exc:
+            print(f"Query failed: {exc}", file=sys.stderr)
+            return 1
         print("Generated SQL:")
         print(result.sql)
         print()
