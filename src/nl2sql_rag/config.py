@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -17,7 +17,9 @@ class Settings:
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "llama3.1:8b"
     top_k: int = 4
-    allow_llm_fallback: bool = True
+    llm_provider: str = "ollama"
+    groq_api_key: str = field(default="", repr=False)
+    groq_model: str = "openai/gpt-oss-20b"
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -29,5 +31,7 @@ class Settings:
             ollama_base_url=os.getenv("OLLAMA_BASE_URL", cls.ollama_base_url),
             ollama_model=os.getenv("OLLAMA_MODEL", cls.ollama_model),
             top_k=int(os.getenv("TOP_K", str(cls.top_k))),
-            allow_llm_fallback=os.getenv("ALLOW_LLM_FALLBACK", "true").lower() != "false",
+            llm_provider=os.getenv("LLM_PROVIDER", cls.llm_provider).strip().lower(),
+            groq_api_key=os.getenv("GROQ_API_KEY", "").strip(),
+            groq_model=os.getenv("GROQ_MODEL", cls.groq_model),
         )

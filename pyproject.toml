@@ -7,6 +7,7 @@ name = "nl2sql-rag"
 version = "0.1.0"
 description = "Local RAG pipeline for natural language to SQL over SQLite."
 requires-python = ">=3.10"
+dependencies = ["sqlglot==30.35.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

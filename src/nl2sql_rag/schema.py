@@ -16,7 +16,7 @@ class SchemaChunk:
 
 
 def list_tables(db_path: Path) -> list[str]:
-    with connect(db_path) as conn:
+    with connect(db_path, read_only=True) as conn:
         rows = conn.execute(
             """
             SELECT name
@@ -45,7 +45,7 @@ def _sample_rows(conn, table: str, sample_size: int) -> list[dict[str, object]]:
 
 def build_schema_chunks(db_path: Path, sample_rows: int = 3) -> list[SchemaChunk]:
     chunks: list[SchemaChunk] = []
-    with connect(db_path) as conn:
+    with connect(db_path, read_only=True) as conn:
         for table in list_tables(db_path):
             columns = _table_columns(conn, table)
             foreign_keys = _foreign_keys(conn, table)
@@ -89,5 +89,7 @@ def build_schema_chunks(db_path: Path, sample_rows: int = 3) -> list[SchemaChunk
     return chunks
 
 
-def render_context(chunks: list[SchemaChunk]) -> str:
-    return "\n\n".join(chunk.text for chunk in chunks)
+def render_context(chunks: list[SchemaChunk], *, include_sample_rows: bool = True) -> str:
+    if include_sample_rows:
+        return "\n\n".join(chunk.text for chunk in chunks)
+    return "\n\n".join(chunk.text.partition("\nSample rows:\n")[0] for chunk in chunks)
