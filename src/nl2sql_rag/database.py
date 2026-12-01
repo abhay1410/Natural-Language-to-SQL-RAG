@@ -49,6 +49,10 @@ def connect(db_path: Path, *, read_only: bool = False) -> ManagedConnection:
     return ManagedConnection(db_path, read_only=read_only)
 
 
+def quote_identifier(identifier: str) -> str:
+    return '"' + identifier.replace('"', '""') + '"'
+
+
 def _blocked_function(name: str) -> bool:
     name = name.lower()
     return name in BLOCKED_FUNCTIONS or name.startswith("pragma_")

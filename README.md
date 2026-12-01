@@ -9,7 +9,7 @@ A local-first Retrieval-Augmented Generation pipeline that turns natural languag
 - FAISS, Chroma, and JSON vector stores
 - SQL generation with Ollama or Groq and up to two automatic corrections
 - Structured read-only SQL validation and bounded SQLite execution
-- A sample company database, CLI, and Streamlit UI
+- A sample company database, CLI, and Streamlit UI with a table browser and CSV imports
 
 ## Run locally with Ollama
 
@@ -55,6 +55,14 @@ streamlit run app.py --server.address 0.0.0.0
 
 The Groq UI uses the server-configured database. Groq receives the question, relevant schema definitions, and SQL errors and previous SQL when a correction is needed. Sample rows and query results stay on the application server. Use the synthetic company data for a public demo. See the [Groq Chat Completions API](https://console.groq.com/docs/api-reference).
 
+On [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), select `deploy/streamlit_app.py` as the entrypoint. It uses the deployment-specific requirements and creates the sample database on startup. Set `GROQ_API_KEY` in Advanced settings under Secrets to enable question-to-SQL generation. Table browsing and CSV imports work without the key.
+
+## Browse or upload tables
+
+Choose **Browse tables** to preview rows in the active database. To query your own data, upload one UTF-8 CSV file per table from the sidebar and select **Use uploaded tables**. Put the column names in the first row. The filename without its extension becomes the table name. You can upload up to 10 files totaling 5 MiB.
+
+The app creates a separate SQLite database and index for your session. Both **Browse tables** and **Ask a question** use that database. Select **Use default database** to remove the uploaded tables and return to the original dataset.
+
 ## Query execution
 
 SQLGlot parses generated SQL in the SQLite dialect. A single SELECT is allowed, including SELECTs with CTEs or UNIONs. SQLite executes it over a read-only connection with an authorizer that permits reads and blocks file and extension functions. Results are capped at the requested row limit, and SQLite interrupts queries that exceed the five-second execution budget at its next progress check.
@@ -67,6 +75,7 @@ When validation or execution rejects a generated query, the app sends the failed
 src/nl2sql_rag/
   cli.py           Command line entry point
   config.py        Runtime settings
+  csv_tables.py    CSV imports into SQLite
   database.py      SQLite helpers and query safety
   embeddings.py    Sentence-transformer and hash embeddings
   llm.py           Ollama and Groq clients
